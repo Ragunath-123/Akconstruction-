@@ -1,0 +1,12 @@
+const emps=load('employees').filter(e=>e.status==='Active'),all=load('att',{}),ST=['Present','Absent','Half Day','Leave'],opt=a=>a.map(x=>`<option>${x}</option>`).join('');
+app.innerHTML=`<div class="panel d-flex flex-wrap gap-2 mb-3"><input type="date" id="date" class="form-control w-auto" aria-label="Date"><select id="site" class="form-select w-auto" aria-label="Site"><option value="">All sites</option>${opt(SITES)}</select><select id="sup" class="form-select w-auto" aria-label="Supervisor"><option value="">All supervisors</option>${opt(SUPS)}</select><button class="btn btn-outline-primary ms-auto" id="mark">Mark all present</button><button class="btn btn-accent" id="save">Save attendance</button></div><div id="sum"></div><div class="panel mb-3" id="list"></div><div class="panel" id="month"></div>`;
+$('#date').value=new Date().toLocaleDateString('en-CA');let cur={},shown=[];
+const summary=()=>{const c=s=>shown.filter(e=>cur[e.code]===s).length,p=shown.length?Math.round((c('Present')+c('Half Day')/2)/shown.length*100):0;$('#sum').innerHTML=stats([...ST.map(s=>[s,c(s)]),['Attendance',p+'%']])};
+const monthly=()=>{const m=$('#date').value.slice(0,7),days=Object.keys(all).filter(d=>d.startsWith(m));$('#month').innerHTML=`<h2 class="fs-5">Monthly report, ${m} (${days.length} saved days)</h2>`+table(['Employee',...ST],emps.map(e=>`<tr><td>${esc(e.name)}</td>${ST.map(s=>`<td>${days.filter(d=>all[d][e.code]===s).length}</td>`).join('')}</tr>`).join(''))};
+const draw=()=>{const s=$('#site').value,v=$('#sup').value;shown=emps.filter(e=>(!s||e.site===s)&&(!v||SUPS[SITES.indexOf(e.site)]===v));$('#list').innerHTML=`<h2 class="fs-5">Daily report, ${esc($('#date').value)}</h2>`+table(['ID','Employee','Site','Status'],shown.map(e=>`<tr><td>${esc(e.code)}</td><td>${esc(e.name)}</td><td>${esc(e.site)}</td><td><select class="form-select" data-c="${esc(e.code)}" aria-label="Status"><option value="">Not marked</option>${ST.map(x=>`<option ${cur[e.code]===x?'selected':''}>${x}</option>`).join('')}</select></td></tr>`).join(''));summary();monthly()};
+const day=()=>{cur={...all[$('#date').value]};draw()};
+$('#date').onchange=day;$('#site').onchange=$('#sup').onchange=draw;
+$('#list').onchange=e=>{cur[e.target.dataset.c]=e.target.value;summary()};
+$('#mark').onclick=()=>{shown.forEach(e=>cur[e.code]='Present');draw()};
+$('#save').onclick=()=>{if(shown.some(e=>!cur[e.code]))return toast('Mark every listed employee before saving');all[$('#date').value]=cur;save('att',all);monthly();toast('Attendance saved')};
+day();

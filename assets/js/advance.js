@@ -1,0 +1,7 @@
+const emps=load('employees');
+crud({key:'advance',name:'Advance',filters:['status','site'],fields:[['employee','Employee name','select',emps.map(e=>e.name)],['code','Employee ID','select',emps.map(e=>e.code)],['site','Site','select',SITES],['amount','Amount (₹)','number'],['date','Advance date','date'],['mode','Payment mode','select',['Cash','UPI','Bank']],['reason','Reason'],['approver','Approved by'],['status','Status','select',['Pending','Approved','Rejected','Paid']]],
+cols:[['Employee',r=>esc(r.employee)],['ID',r=>esc(r.code)],['Site',r=>esc(r.site)],['Amount',r=>inr(r.amount)],['Date',r=>esc(r.date)],['Mode',r=>esc(r.mode)],['Reason',r=>esc(r.reason)],['Approved by',r=>esc(r.approver||'Awaiting')],['Status',r=>badge(r.status)]],
+top:d=>{const sum=s=>inr(d.filter(r=>r.status===s).reduce((a,r)=>a+r.amount,0));return stats([['Total advance given',sum('Paid')],['Pending',sum('Pending')],['Approved, unpaid',sum('Approved')]])},
+extra:d=>`<div class="panel"><h2 class="fs-5">Employee-wise advance report (paid)</h2>${table(['Employee','Requests','Paid total'],[...new Set(d.map(r=>r.employee))].map(n=>{const a=d.filter(r=>r.employee===n);return`<tr><td>${esc(n)}</td><td>${a.length}</td><td>${inr(a.filter(r=>r.status==='Paid').reduce((s,r)=>s+r.amount,0))}</td></tr>`}).join(''))}</div>`});
+// keep the employee name and ID in step
+document.addEventListener('change',e=>{const f=e.target.form;if(!f||!['employee','code'].includes(e.target.name))return;const x=emps[e.target.selectedIndex];f.employee.value=x.name;f.code.value=x.code;f.site.value=x.site});

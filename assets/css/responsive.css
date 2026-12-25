@@ -1,0 +1,4 @@
+@media(max-width:991px){.side{left:-260px}.side-open .side{left:0;width:240px}.side-open .side span{display:inline}#app,.mini #app{margin-left:0}.top .search,.top h1{display:none}.top .dropdown{margin-left:auto}}
+@media(max-width:767px){.login{grid-template-columns:1fr}.login aside{min-height:220px}.process{grid-template-columns:1fr}.hero{min-height:520px}}
+@media print{body *{visibility:hidden}#slip,#slip *{visibility:visible}#slip{position:absolute;top:0;left:0;width:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}

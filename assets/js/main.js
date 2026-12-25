@@ -1,0 +1,9 @@
+const here=location.pathname.split('/').pop()||'index.html';
+const links=[['index','Home'],['about','About Us'],['services','Services'],['projects','Projects'],['contact','Contact']];
+const nav=document.getElementById('nav');
+nav.innerHTML=`<nav class="navbar navbar-expand-lg navbar-dark sticky-top"><div class="container"><a class="brand" href="index.html"><i class="bi bi-building"></i> AK Construction</a><button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#menu" aria-label="Menu"><span class="navbar-toggler-icon"></span></button><div class="collapse navbar-collapse" id="menu"><ul class="navbar-nav ms-auto gap-lg-2">${links.map(([f,t])=>`<li><a class="nav-link ${here===f+'.html'?'active':''}" href="${f}.html">${t}</a></li>`).join('')}<li><a class="nav-link admin-link" href="auth/login.html"><i class="bi bi-lock"></i> Admin Login</a></li></ul></div></div></nav>`;
+nav.className='sticky-top';
+document.getElementById('foot').innerHTML=`<footer><div class="container row mx-auto"><div class="col-md-8"><span class="brand">AK Construction</span><p>Construction and infrastructure.<br>Frontend prototype with sample data. © 2026</p></div><div class="col-md-4">${links.map(([f,t])=>`<a href="${f}.html">${t}</a>`).join('')}</div></div></footer>`;
+document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.project').forEach(p=>p.classList.toggle('d-none',b.dataset.filter!=='All'&&p.dataset.cat!==b.dataset.filter))});
+const form=document.getElementById('contact');
+if(form)form.onsubmit=e=>{e.preventDefault();form.classList.add('was-validated');if(!form.checkValidity())return;form.reset();form.classList.remove('was-validated');form.insertAdjacentHTML('beforeend','<p class="alert alert-success" role="status">Enquiry checked. This prototype does not send messages.</p>')};
